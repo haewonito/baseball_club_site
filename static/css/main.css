@@ -992,6 +992,11 @@ body .form-field input[type="file"].file-input--empty::file-selector-button {
   margin-top: 1rem;
 }
 
+/* A filter right under a row of buttons (admin Try-Out Sign-Ups). */
+.dashboard-links + .filter-form {
+  margin-top: 1.75rem;
+}
+
 .inline-form {
   display: inline;
   margin-left: 0.75rem;
