@@ -54,12 +54,11 @@ class ScheduleCalendarViewTests(TestCase):
         self.assertContains(response, "5:30pm 14B")
         self.assertContains(response, f'id="cal-day-{first.isoformat()}"')
 
-    def test_one_team_selected_drops_the_team_tag(self):
+    def test_team_tag_shows_even_with_one_team_selected(self):
         first = self.today.replace(day=1)
         self._event(self.team, first)
         response = self._get(month=first.strftime("%Y-%m"), team=self.team.pk)
-        self.assertContains(response, "5:30pm</span>")
-        self.assertNotContains(response, "5:30pm 14B")
+        self.assertContains(response, "5:30pm 14B")
 
     def test_hidden_team_events_stay_off_the_calendar(self):
         first = self.today.replace(day=1)

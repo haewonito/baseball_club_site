@@ -60,7 +60,7 @@
                    aria-label="{{ cell.date|date:'l, F j' }}: {{ cell.events|length }} event{{ cell.events|length|pluralize }}">
                   <span class="cal__num">{{ cell.date.day }}</span>
                   {% for event in cell.shown %}
-                    <span class="cal__label cal__label--{{ event.event_type }}{% if event.status != 'scheduled' %} is-cancelled{% endif %}">{{ event.start_datetime|date:"g:i" }}{{ event.start_datetime|date:"a"|cut:"." }}{% if not team_q %} {{ event.team.calendar_label }}{% endif %}{% if event.event_type == "event" %} {{ event.title|default:event.get_event_type_display }}{% endif %}</span>
+                    <span class="cal__label cal__label--{{ event.event_type }}{% if event.status != 'scheduled' %} is-cancelled{% endif %}">{{ event.start_datetime|date:"g:i" }}{{ event.start_datetime|date:"a"|cut:"." }} {{ event.team.calendar_label }}{% if event.event_type == "event" %} {{ event.title|default:event.get_event_type_display }}{% endif %}</span>
                   {% endfor %}
                   {% if cell.more %}<span class="cal__more">+{{ cell.more }} more</span>{% endif %}
                   {% if cell.events %}
