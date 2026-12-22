@@ -1076,8 +1076,10 @@ a.cal__day:hover {
     display: none;
   }
 
+  /* Right-aligned under the day number (user request 2026-12-22). */
   .cal__dots {
     display: flex;
+    justify-content: flex-end;
   }
 }
 
