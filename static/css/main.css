@@ -15,6 +15,8 @@
   --color-gray-line: #e2e2e2;
   --color-gray-text: #4a4a4a;
   --color-gray-bg: #f5f5f5;
+  /* Only for practices on the schedule calendar (user request 2026-12-22). */
+  --color-green: #2e7d4f;
   --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica,
     Arial, sans-serif;
   --radius: 4px;
@@ -781,6 +783,263 @@ body .form-field input[type="file"].file-input--empty::file-selector-button {
   align-items: center;
   gap: 0.5rem;
   flex-wrap: wrap;
+}
+
+/* Schedule: List/Calendar toggle and the month calendar (schedule/list.html). */
+.schedule-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.schedule-controls .filter-form {
+  margin-bottom: 0;
+  flex: 1 1 220px;
+}
+
+.schedule-controls .form-field {
+  margin-bottom: 0;
+}
+
+.view-toggle {
+  display: inline-flex;
+  border: 1px solid var(--color-black);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.view-toggle a {
+  padding: 0.4rem 1rem;
+  font-size: 0.9rem;
+  color: var(--color-black);
+}
+
+.view-toggle a[aria-current="page"] {
+  background: var(--color-black);
+  color: var(--color-white);
+}
+
+.cal__nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.cal__title {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.cal__nav-right {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.cal__arrow,
+.cal__today {
+  display: inline-grid;
+  place-items: center;
+  min-width: 2.1rem;
+  height: 2.1rem;
+  padding: 0 0.6rem;
+  border: 1px solid var(--color-gray-line);
+  border-radius: var(--radius);
+  color: var(--color-black);
+  font-size: 0.9rem;
+}
+
+.cal__arrow {
+  font-size: 1.2rem;
+  padding: 0;
+}
+
+.cal__grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  border-top: 1px solid var(--color-gray-line);
+  border-left: 1px solid var(--color-gray-line);
+}
+
+.cal__dow {
+  padding: 0.3rem 0.4rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-align: right;
+  color: var(--color-gray-text);
+  background: var(--color-gray-bg);
+  border-right: 1px solid var(--color-gray-line);
+  border-bottom: 1px solid var(--color-gray-line);
+}
+
+.cal__day {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+  min-height: 5.25rem;
+  padding: 0.3rem 0.35rem;
+  border-right: 1px solid var(--color-gray-line);
+  border-bottom: 1px solid var(--color-gray-line);
+  color: var(--color-black);
+}
+
+a.cal__day:hover {
+  background: var(--color-gray-bg);
+}
+
+.cal__day.is-outside {
+  color: var(--color-gray-text);
+  opacity: 0.4;
+}
+
+/* Day numbers sit top right (user request 2026-12-22). */
+.cal__num {
+  align-self: flex-end;
+  display: inline-grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.cal__day.is-past .cal__num {
+  color: var(--color-gray-text);
+}
+
+.cal__day.is-today .cal__num {
+  background: var(--color-black);
+  color: var(--color-white);
+  font-weight: 600;
+}
+
+.cal__day.is-selected {
+  box-shadow: inset 0 0 0 2px var(--color-red);
+}
+
+.cal__label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+
+.cal__label--practice { color: var(--color-green); }
+.cal__label--tournament { color: var(--color-red); }
+.cal__label--event { color: var(--color-black); }
+
+.cal__label.is-cancelled {
+  color: var(--color-gray-text);
+  font-weight: 400;
+  text-decoration: line-through;
+}
+
+.cal__more {
+  font-size: 0.72rem;
+  color: var(--color-gray-text);
+}
+
+.cal__dots {
+  display: none;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+
+.cal__dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.cal__dot--practice { background: var(--color-green); }
+.cal__dot--tournament { background: var(--color-red); }
+.cal__dot--event { background: var(--color-black); }
+
+.cal__dot.is-cancelled {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--color-gray-text);
+}
+
+.cal__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+  margin-top: 0.75rem;
+  font-size: 0.8rem;
+  color: var(--color-gray-text);
+}
+
+.cal__legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.cal__panel {
+  margin-top: 1.5rem;
+}
+
+.cal__panel h3,
+.cal__dialog h3 {
+  margin: 0 0 0.25rem;
+  font-size: 1.05rem;
+}
+
+.cal__dialog {
+  width: min(480px, calc(100vw - 32px));
+  max-height: calc(100vh - 64px);
+  padding: 0;
+  border: 1px solid var(--color-gray-line);
+  border-radius: var(--radius);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+}
+
+.cal__dialog::backdrop {
+  background: rgba(0, 0, 0, 0.35);
+}
+
+.cal__dialog-body {
+  padding: 0 1.25rem 1rem;
+}
+
+.cal__close {
+  display: block;
+  margin: 0.5rem 0.5rem 0 auto;
+  border: 0;
+  background: none;
+  font-size: 1.5rem;
+  line-height: 1;
+  color: var(--color-gray-text);
+  cursor: pointer;
+}
+
+/* Phones: the boxes are too narrow for labels, so they show dots instead. */
+@media (max-width: 560px) {
+  .cal__day {
+    min-height: 3.25rem;
+    padding: 0.2rem;
+  }
+
+  .cal__label,
+  .cal__more {
+    display: none;
+  }
+
+  .cal__dots {
+    display: flex;
+  }
 }
 
 .status-badge {

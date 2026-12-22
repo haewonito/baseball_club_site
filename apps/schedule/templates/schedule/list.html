@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block title %}Schedule · {{ block.super }}{% endblock %}
 
@@ -8,28 +9,121 @@
     <p>Upcoming practices, tournaments and events.</p>
   </section>
 
-  <form class="filter-form" method="get">
-    <div class="form-field">
-      <label for="id_team">Team</label>
-      <select id="id_team" name="team" onchange="this.form.submit()">
-        <option value="">All teams</option>
-        {% for team in teams %}
-          <option value="{{ team.pk }}" {% if selected_team_id == team.pk|stringformat:"s" %}selected{% endif %}>
-            {{ team.name }} ({{ team.division }})
-          </option>
-        {% endfor %}
-      </select>
-    </div>
-    <noscript><button class="btn btn--primary" type="submit">Filter</button></noscript>
-  </form>
+  <div class="schedule-controls">
+    <form class="filter-form" method="get">
+      {% if view == "calendar" %}
+        <input type="hidden" name="view" value="calendar">
+        <input type="hidden" name="month" value="{{ month|date:'Y-m' }}">
+      {% endif %}
+      <div class="form-field">
+        <label for="id_team">Team</label>
+        <select id="id_team" name="team" onchange="this.form.submit()">
+          <option value="">All teams</option>
+          {% for team in teams %}
+            <option value="{{ team.pk }}" {% if selected_team_id == team.pk|stringformat:"s" %}selected{% endif %}>
+              {{ team.name }} ({{ team.division }})
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+      <noscript><button class="btn btn--primary" type="submit">Filter</button></noscript>
+    </form>
 
-  {% if events %}
-    <ul class="schedule-list">
-      {% for event in events %}
-        {% include "partials/_event_item.html" with event=event show_team=True %}
-      {% endfor %}
-    </ul>
+    <nav class="view-toggle" aria-label="Schedule view">
+      <a href="?{% if selected_team_id %}team={{ selected_team_id }}{% endif %}" {% if view == "list" %}aria-current="page"{% endif %}>List</a>
+      <a href="?view=calendar{% if selected_team_id %}&amp;team={{ selected_team_id }}{% endif %}" {% if view == "calendar" %}aria-current="page"{% endif %}>Calendar</a>
+    </nav>
+  </div>
+
+  {% if view == "calendar" %}
+    {% with team_q=selected_team_id|default:"" %}
+      <div class="cal" data-calendar>
+        <div class="cal__nav">
+          <a class="cal__arrow" href="?view=calendar&amp;month={{ prev_month }}{% if team_q %}&amp;team={{ team_q }}{% endif %}" aria-label="Previous month">&lsaquo;</a>
+          <h2 class="cal__title">{{ month|date:"F Y" }}</h2>
+          <div class="cal__nav-right">
+            {% if not is_this_month %}
+              <a class="cal__today" href="?view=calendar&amp;month={{ this_month }}{% if team_q %}&amp;team={{ team_q }}{% endif %}">Today</a>
+            {% endif %}
+            <a class="cal__arrow" href="?view=calendar&amp;month={{ next_month }}{% if team_q %}&amp;team={{ team_q }}{% endif %}" aria-label="Next month">&rsaquo;</a>
+          </div>
+        </div>
+
+        <div class="cal__grid" role="grid" aria-label="{{ month|date:'F Y' }}">
+          <div class="cal__dow">Sun</div><div class="cal__dow">Mon</div><div class="cal__dow">Tue</div><div class="cal__dow">Wed</div><div class="cal__dow">Thu</div><div class="cal__dow">Fri</div><div class="cal__dow">Sat</div>
+          {% for week in weeks %}
+            {% for cell in week %}
+              {% if cell.in_month %}
+                <a class="cal__day{% if cell.is_today %} is-today{% endif %}{% if cell.is_past %} is-past{% endif %}{% if cell.is_selected %} is-selected{% endif %}{% if cell.events %} has-events{% endif %}"
+                   href="?view=calendar&amp;month={{ month|date:'Y-m' }}&amp;day={{ cell.date|date:'Y-m-d' }}{% if team_q %}&amp;team={{ team_q }}{% endif %}#day"
+                   data-day="{{ cell.date|date:'Y-m-d' }}"
+                   aria-label="{{ cell.date|date:'l, F j' }}: {{ cell.events|length }} event{{ cell.events|length|pluralize }}">
+                  <span class="cal__num">{{ cell.date.day }}</span>
+                  {% for event in cell.shown %}
+                    <span class="cal__label cal__label--{{ event.event_type }}{% if event.status != 'scheduled' %} is-cancelled{% endif %}">{{ event.start_datetime|date:"g:i" }}{{ event.start_datetime|date:"a"|cut:"." }}{% if not team_q %} {{ event.team.calendar_label }}{% endif %}{% if event.event_type == "event" %} {{ event.title|default:event.get_event_type_display }}{% endif %}</span>
+                  {% endfor %}
+                  {% if cell.more %}<span class="cal__more">+{{ cell.more }} more</span>{% endif %}
+                  {% if cell.events %}
+                    <span class="cal__dots" aria-hidden="true">{% for event in cell.events %}<i class="cal__dot cal__dot--{{ event.event_type }}{% if event.status != 'scheduled' %} is-cancelled{% endif %}"></i>{% endfor %}</span>
+                  {% endif %}
+                </a>
+              {% else %}
+                <span class="cal__day is-outside" aria-hidden="true"><span class="cal__num">{{ cell.date.day }}</span></span>
+              {% endif %}
+            {% endfor %}
+          {% endfor %}
+        </div>
+
+        <div class="cal__legend">
+          <span><i class="cal__dot cal__dot--practice"></i>Practice</span>
+          <span><i class="cal__dot cal__dot--tournament"></i>Tournament</span>
+          <span><i class="cal__dot cal__dot--event"></i>Other event</span>
+          <span><i class="cal__dot is-cancelled"></i>Cancelled</span>
+        </div>
+
+        {# Without JavaScript, a clicked day's events show here (?day=). #}
+        {% if selected_day %}
+          <section class="cal__panel" id="day">
+            <h3>{{ selected_day|date:"l, F j" }}</h3>
+            {% if selected_events %}
+              <ul class="schedule-list">
+                {% for event in selected_events %}
+                  {% include "partials/_event_item.html" with event=event show_team=True %}
+                {% endfor %}
+              </ul>
+            {% else %}
+              <p>Nothing scheduled on this day.</p>
+            {% endif %}
+          </section>
+        {% endif %}
+
+        {# With JavaScript, clicking a day opens this pop-up with that day's list copied in. #}
+        {% for cell in event_days %}
+          <template id="cal-day-{{ cell.date|date:'Y-m-d' }}">
+            <h3>{{ cell.date|date:"l, F j" }}</h3>
+            <ul class="schedule-list">
+              {% for event in cell.events %}
+                {% include "partials/_event_item.html" with event=event show_team=True %}
+              {% endfor %}
+            </ul>
+          </template>
+        {% endfor %}
+        <dialog class="cal__dialog" aria-label="Events on this day">
+          <button type="button" class="cal__close" aria-label="Close">&times;</button>
+          <div class="cal__dialog-body"></div>
+        </dialog>
+      </div>
+    {% endwith %}
+    <script src="{% static 'js/schedule-calendar.js' %}" defer></script>
   {% else %}
-    <p>No upcoming events{% if selected_team_id %} for this team{% endif %}.</p>
+    {% if events %}
+      <ul class="schedule-list">
+        {% for event in events %}
+          {% include "partials/_event_item.html" with event=event show_team=True %}
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p>No upcoming events{% if selected_team_id %} for this team{% endif %}.</p>
+    {% endif %}
   {% endif %}
 {% endblock %}

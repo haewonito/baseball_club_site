@@ -1,3 +1,5 @@
+import re
+
 from django.conf import settings
 from django.db import models
 
@@ -80,6 +82,22 @@ class Team(models.Model):
         if self.is_deleted_placeholder:
             return self.display_name
         return f"{self.display_name} ({self.season_label})"
+
+    @property
+    def calendar_label(self):
+        """
+        Tiny team tag for the schedule calendar's day boxes: the age plus the
+        first letter of a color word in the name when an age group has more
+        than one team ("Choice Select 14U Black" -> "14B"), else the age with
+        its U ("Choice Select 12U" -> "12U"). Built from the team, never from
+        event text, so it's the same however a schedule was typed in. Falls
+        back to display_name when neither the name nor division has an age.
+        """
+        age = re.search(r"(\d+)\s*U\b", self.name, re.I) or re.search(r"(\d+)", self.division)
+        if not age:
+            return self.display_name
+        color = re.search(r"\b(black|red|white)\b", self.name, re.I)
+        return age.group(1) + (color.group(1)[0].upper() if color else "U")
 
     def __str__(self):
         if self.is_deleted_placeholder:
