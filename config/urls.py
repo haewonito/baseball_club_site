@@ -3,12 +3,16 @@ from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
 
-from config.views import about, home, location
+from config.views import about, add_to_phone, app_start, app_start_set, home, location, web_manifest
 
 urlpatterns = [
     path("", home, name="home"),
     path("about/", about, name="about"),
     path("location/", location, name="location"),
+    path("manifest.webmanifest", web_manifest, name="web_manifest"),
+    path("app/", app_start, name="app_start"),
+    path("app/start-page/", app_start_set, name="app_start_set"),
+    path("add-to-phone/", add_to_phone, name="add_to_phone"),
     path("admin/", admin.site.urls),
     path("report-a-problem/", include("apps.content.urls")),
     path("accounts/", include("apps.accounts.urls")),

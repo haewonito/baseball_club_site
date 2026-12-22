@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}Add to Your Phone · {{ block.super }}{% endblock %}
+
+{% block content %}
+  <section class="page-hero">
+    <h1>Add Choice Select to your phone</h1>
+    <p>Put the website on your Home Screen and it opens like an app, full screen, with one tap. There's nothing to download from an app store.</p>
+  </section>
+
+  <p class="app-installed-note app-only">You're using the app already. You can choose which page it opens to below.</p>
+
+  <div class="add-to-phone browser-only">
+    <section>
+      <h2>iPhone or iPad</h2>
+      <ol>
+        <li>Open this site in <strong>Safari</strong>.</li>
+        <li>Tap the <strong>Share</strong> button (the square with an arrow pointing up).</li>
+        <li>Scroll down and tap <strong>Add to Home Screen</strong>, then <strong>Add</strong>.</li>
+      </ol>
+    </section>
+    <section>
+      <h2>Android</h2>
+      <ol>
+        <li>Open this site in <strong>Chrome</strong>.</li>
+        <li>Tap the <strong>&#8942;</strong> menu at the top right.</li>
+        <li>Tap <strong>Add to Home screen</strong> or <strong>Install app</strong>.</li>
+      </ol>
+    </section>
+  </div>
+
+  <p class="browser-only">On iPhone, the app keeps its own login, separate from Safari, so you'll log in once more the first time you open it.</p>
+
+  <section class="app-start-choice">
+    <h2>Open the app to</h2>
+    <p class="browser-only">Make this choice after you've added the app, from the link at the bottom of the app's pages. On iPhone, a choice made here in the browser doesn't carry over.</p>
+    {% include "partials/_app_start_form.html" %}
+  </section>
+{% endblock %}

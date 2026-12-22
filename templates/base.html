@@ -4,6 +4,21 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Choice Select{% endblock %}</title>
+  {# Installable as a phone "app" from the browser (see config.views.web_manifest and /add-to-phone/). #}
+  <link rel="manifest" href="{% url 'web_manifest' %}">
+  <meta name="theme-color" content="#111111">
+  <link rel="icon" type="image/png" sizes="32x32" href="{% static 'img/app/favicon-32.png' %}">
+  <link rel="apple-touch-icon" href="{% static 'img/app/apple-touch-icon.png' %}">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Choice Select">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <script>
+    // Opened from the Home Screen? Then .app-only shows and .browser-only hides.
+    if (window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone) {
+      document.documentElement.classList.add("is-app");
+    }
+  </script>
   <link rel="stylesheet" href="{% static 'css/main.css' %}">
   <script src="{% static 'js/htmx.min.js' %}" defer></script>
   <script src="{% static 'js/unsaved-guard.js' %}" defer></script>
@@ -87,6 +102,8 @@
       <p>&copy; {% now "Y" %} Choice Select</p>
       <p>{% include "partials/_contact_email.html" %}</p>
       <p><a href="https://www.facebook.com/ChoiceSelectBaseball/" target="_blank" rel="noopener noreferrer">Facebook</a></p>
+      <p class="browser-only"><a href="{% url 'add_to_phone' %}">Add this site to your phone</a></p>
+      <p class="app-only"><a href="{% url 'add_to_phone' %}">Choose which page the app opens to</a></p>
       <p>See something broken? <a href="{% url 'report_bug' %}?page={{ request.get_full_path|urlencode }}">Report it to the website manager</a></p>
       {% if user.is_authenticated %}
         <p class="site-footer__welcome">Welcome, {{ user.first_name|default:user.email }}</p>

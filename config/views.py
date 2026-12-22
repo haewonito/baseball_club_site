@@ -1,6 +1,9 @@
 from datetime import timedelta
 
-from django.shortcuts import render
+from django.contrib import messages
+from django.shortcuts import redirect, render
+from django.utils.http import url_has_allowed_host_and_scheme
+from django.views.decorators.http import require_POST
 from django.utils import timezone
 
 from apps.content.models import HeroImage
@@ -43,3 +46,44 @@ def about(request):
 
 def location(request):
     return render(request, "location.html", {"address": HOME_FIELD_ADDRESS})
+
+
+# -- Phone "app" (the installable website; user request 2026-12-22) -------------
+#
+# The Home Screen icon always opens APP_START_URL. That view sends the parent to
+# the page they picked under "Open the app to" (a cookie, so it works without an
+# account). On iPhone an installed web app keeps its own cookies, separate from
+# Safari, so the choice is made inside the app, where it sticks.
+
+APP_START_COOKIE = "app_start"
+APP_START_PAGES = {"home": "home", "schedule": "schedule:list"}
+
+
+def web_manifest(request):
+    response = render(request, "app/manifest.webmanifest", content_type="application/manifest+json")
+    response["Cache-Control"] = "public, max-age=3600"
+    return response
+
+
+def app_start(request):
+    page = request.COOKIES.get(APP_START_COOKIE)
+    return redirect(APP_START_PAGES.get(page, "home"))
+
+
+@require_POST
+def app_start_set(request):
+    page = request.POST.get("page")
+    next_url = request.POST.get("next") or "/"
+    if not url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}, require_https=request.is_secure()):
+        next_url = "/"
+    response = redirect(next_url)
+    if page in APP_START_PAGES:
+        response.set_cookie(
+            APP_START_COOKIE, page, max_age=60 * 60 * 24 * 365 * 5, samesite="Lax", secure=request.is_secure()
+        )
+        messages.success(request, f"The app will now open to the {'Schedule' if page == 'schedule' else 'Home page'}.")
+    return response
+
+
+def add_to_phone(request):
+    return render(request, "add_to_phone.html", {"app_start": request.COOKIES.get(APP_START_COOKIE, "home")})

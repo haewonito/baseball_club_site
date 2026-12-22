@@ -1,0 +1,7 @@
+{# "Open the app to: Home / Schedule". Sets the app_start cookie (config.views.app_start_set). #}
+<form class="app-start-form" method="post" action="{% url 'app_start_set' %}">
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ request.get_full_path }}">
+  <button type="submit" name="page" value="home" class="btn{% if app_start != 'schedule' %} btn--primary{% endif %}" {% if app_start != 'schedule' %}aria-pressed="true"{% else %}aria-pressed="false"{% endif %}>Home page</button>
+  <button type="submit" name="page" value="schedule" class="btn{% if app_start == 'schedule' %} btn--primary{% endif %}" {% if app_start == 'schedule' %}aria-pressed="true"{% else %}aria-pressed="false"{% endif %}>Schedule</button>
+</form>

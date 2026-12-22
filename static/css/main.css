@@ -785,6 +785,45 @@ body .form-field input[type="file"].file-input--empty::file-selector-button {
   flex-wrap: wrap;
 }
 
+/* Phone app (installable site): base.html adds .is-app to <html> when opened from the Home Screen. */
+.app-only {
+  display: none;
+}
+
+.is-app .app-only {
+  display: revert;
+}
+
+.is-app .browser-only {
+  display: none;
+}
+
+.add-to-phone {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 0 2rem;
+}
+
+.add-to-phone ol {
+  padding-left: 1.2rem;
+}
+
+.add-to-phone li + li {
+  margin-top: 0.35rem;
+}
+
+.app-start-choice {
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--color-gray-line);
+}
+
+.app-start-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
 /* Schedule: List/Calendar toggle and the month calendar (schedule/list.html). */
 .schedule-controls {
   display: flex;
